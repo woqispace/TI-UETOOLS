@@ -1,0 +1,1552 @@
+{
+ "app": {
+  "title": "TI工具箱",
+  "version": "1.5.0",
+  "beta": true,
+  "verSuffix": ""
+ },
+ "vars": {
+  "kisse": "{app}\\tools\\KissE\\KissE.exe",
+  "tool": "{app}\\tools\\UEKeyHunter",
+  "node": "{app}\\tools\\nodejs\\node.exe",
+  "py": "python",
+  "stfinder": "{app}\\tools\\STFinder\\stfinder_v1.8.py",
+  "loccheck": "{app}\\tools\\LocCheck\\loccheck_v2.4.py",
+  "repak": "{app}\\tools\\repak\\repak.exe",
+  "pwsh": "powershell.exe",
+  "github_repo": "https://github.com/woqispace/TI-ToolBox",
+  "la": "{localappdata}",
+  "raosig": "{app}\\tools\\raosig\\raosig_v1.4.py",
+  "retoc": "{app}\\tools\\retoc\\retoc.exe",
+  "uassetgui": "{app}\\tools\\UAssetGUI\\UAssetGUI.exe",
+  "outdir": "{root}\\output",
+  "uasset": "{app}\\tools\\UAssetGUI\\UAssetGUI.exe",
+  "fmodel": "{app}\\tools\\FModel\\FModel.exe",
+  "dumper": "F:\\模型\\jmap_dumper-x86_64-pc-windows-msvc\\jmap_dumper.exe",
+  "dumper_launcher": "F:\\模型\\Dumper-7-Launcher.exe",
+  "unrealocres": "{app}\\tools\\UnrealLocres\\UnrealLocres.exe",
+  "unrealocres_toolbox": "{app}\\tools\\UnrealLocres\\UnrealLocres.exe",
+  "unrealpak_toolbox": "{app}\\tools\\UnrealPak\\UnrealPak.exe",
+  "locmerge": "{app}\\tools\\LocCheck\\locmerge.py",
+  "fmodel_tools": "{app}\\tools\\FModel\\FModel.exe",
+  "mappings": "{app}\\tools\\Mappings",
+  "release": "{tool}\\..\\LocCheck\\release_pack.py"
+ },
+ "modules": [
+  {
+   "id": "home",
+   "no": "01",
+   "name": "主页",
+   "sub": "欢迎 · 更新日志",
+   "note": "首页",
+   "ver": "V1.0",
+   "status": "ready",
+   "kind": "home",
+   "desc": "欢迎页：打字欢迎语、署名人、右下角更新日志。",
+   "tasks": [],
+   "dir": false,
+   "dirLabel": "游戏目录",
+   "keysPanel": "none"
+  },
+  {
+   "id": "uasset",
+   "name": "资产",
+   "ver": "v1.1.1",
+   "status": "ready",
+   "desc": "资产页：UAssetGUI 浏览/导出 .uasset 与属性树、JSON ⇄ uasset 转换、KissE 抽取/回写蓝图文本；下方列出资产目录内的 UE 资产并可直接查看 .locres。",
+   "tasks": [
+    {
+     "id": "launch_uasset",
+     "nav": "启动",
+     "title": "启动 UAssetGUI",
+     "launch": true,
+     "desc": "点击「开始」启动 UAssetGUI。",
+     "cmd": [
+      "{uasset}"
+     ],
+     "params": []
+    }
+   ],
+   "kind": "tool",
+   "dir": true,
+   "dirLabel": "资产路径（解包后的 CONTENT）",
+   "no": "06"
+  },
+  {
+   "id": "keys",
+   "no": "02",
+   "name": "AES 提取",
+   "sub": "exe / 代码 / 内存 / 文本 / DPAPI",
+   "note": "挖 pak 密钥",
+   "status": "ready",
+   "tasks": [
+    {
+     "id": "file",
+     "nav": "扫 exe",
+     "title": "扫描可执行文件",
+     "desc": "以滑动窗口遍历 EXE 中的 32 字节常量，命中后以 PAK 索引 SHA-1 校验。",
+     "params": [
+      {
+       "id": "start",
+       "label": "起始偏移（可空）",
+       "ph": "例如 0x1000 或 4096"
+      },
+      {
+       "id": "end",
+       "label": "结束偏移（可空）",
+       "ph": "留空 = 扫到文件尾"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\scan-file.js",
+      "{exe}",
+      "{k:pak:--pak}",
+      "--game={game}",
+      "--start={p:start}",
+      "--end={p:end}"
+     ]
+    },
+    {
+     "id": "code",
+     "nav": "扫代码",
+     "title": "扫描代码立即数",
+     "desc": "反汇编提取 MOV / LEA 拼装的 32 字节常量，效率高于全文件扫描。",
+     "params": [
+      {
+       "id": "limit",
+       "label": "最多几个候选",
+       "ph": "默认 200"
+      },
+      {
+       "id": "entropy",
+       "label": "只看候选（按熵排，不验 pak）",
+       "type": "check"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\scan-code.js",
+      "{exe}",
+      "{k:pak:--pak}",
+      "--game={game}",
+      "--limit={p:limit}",
+      "{f:entropy:--entropy}"
+     ]
+    },
+    {
+     "id": "dump",
+     "nav": "转储内存",
+     "title": "转储进程内存",
+     "desc": "把游戏进程的可写内存区域转储到本地（默认 <游戏目录>\\mem），转储后用「扫内存」扫描明文密钥。",
+     "params": [
+      {
+       "id": "proc",
+       "label": "进程",
+       "type": "proc"
+      },
+      {
+       "id": "outdir",
+       "label": "输出目录（空 = <游戏目录>\\mem）",
+       "ph": "留空自动拼",
+       "wide": true,
+       "default": "{game}\\mem"
+      },
+      {
+       "id": "maxmb",
+       "label": "最大转储（MB）",
+       "ph": "默认 8192"
+      }
+     ],
+     "cmd": [
+      "{pwsh}",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "{tool}\\dump-mem.ps1",
+      "{k:proc:-TargetPid}",
+      "{k:outdir:-OutDir}",
+      "{k:maxmb:-MaxTotalMB}"
+     ]
+    },
+    {
+     "id": "mem",
+     "nav": "扫内存",
+     "title": "扫描内存转储",
+     "desc": "在进程内存转储中检索明文密钥；先用「转储内存」把进程内存转储到 <游戏目录>\\mem，再用本工具扫描。",
+     "params": [
+      {
+       "id": "dir",
+       "label": "dump 目录（空 = <游戏目录>\\mem）",
+       "ph": "留空自动拼",
+       "wide": true,
+       "default": "{game}\\mem"
+      },
+      {
+       "id": "fast",
+       "label": "快速模式（大步长）",
+       "type": "check"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\scan-mem.js",
+      "{p:dir}",
+      "--game={game}",
+      "{f:fast:--fast}"
+     ]
+    },
+    {
+     "id": "text",
+     "nav": "扫文本",
+     "title": "扫描文本中的密钥",
+     "desc": "在游戏目录的脚本、配置与文档中检索 64 位十六进制串，并以 PAK 索引校验。",
+     "params": [
+      {
+       "id": "dir",
+       "label": "扫描目录（空 = 游戏目录）",
+       "ph": "留空就用上面的游戏目录",
+       "wide": true,
+       "default": "{game}"
+      },
+      {
+       "id": "maxSize",
+       "label": "单文件上限（字节）",
+       "ph": "默认 4 MiB"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\scan-text.js",
+      "--dir={p:dir}",
+      "{k:pak:--pak}",
+      "--game={game}",
+      "--maxSize={p:maxSize}"
+     ]
+    },
+    {
+     "id": "dpapi",
+     "nav": "解 DPAPI",
+     "title": "解密 DPAPI 缓存",
+     "desc": "调用 CryptUnprotectData 解密本地缓存的密钥；部分游戏以 DPAPI 保存。",
+     "params": [
+      {
+       "id": "root",
+       "label": "缓存目录",
+       "ph": "%LOCALAPPDATA%\\<游戏>\\",
+       "wide": true,
+       "default": "{localappdata}\\FallenDollRehost"
+      },
+      {
+       "id": "entropy",
+       "label": "附加熵（可选）",
+       "ph": "例如 FallenDollRehost pak key v1",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{pwsh}",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "{tool}\\scan-dpapi.ps1",
+      "{k:root:-Root}",
+      "{k:entropy:-Entropy}",
+      "-Out",
+      "{out}\\dpapi_cands.txt"
+     ]
+    },
+    {
+     "id": "verify",
+     "nav": "校验 key",
+     "title": "校验指定密钥",
+     "desc": "以 64 位十六进制密钥解密 PAK 索引，SHA-1 匹配即有效。",
+     "params": [
+      {
+       "id": "key",
+       "label": "key（64 位 hex）",
+       "ph": "12c37e2a…",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\verify-key.js",
+      "{p:key}",
+      "{k:pak:--pak}",
+      "--game={game}"
+     ]
+    }
+   ],
+   "desc": "提取 PAK 的 AES-256 密钥：支持扫描可执行文件、代码立即数、内存转储、文本与 DPAPI 缓存，命中后以 PAK 索引 SHA-1 校验。",
+   "ver": "v1.5",
+   "dir": true,
+   "dirLabel": "游戏目录",
+   "keysPanel": "always"
+  },
+  {
+   "id": "text",
+   "no": "03",
+   "name": "文本",
+   "sub": "locres · 定位 · 字体 · AI 翻译",
+   "note": "文本回灌",
+   "ver": "v1.1",
+   "status": "ready",
+   "desc": "文本工具集：文本locres 导出/导入/生成/检查、字体转 ufont、本地/进程文本定位、AI 文本翻译（批量/单串/对照库/提示词）。",
+   "tasks": [
+    {
+     "id": "loc_export",
+     "nav": "locres 导出",
+     "title": "导出 locres 为 CSV",
+     "desc": "将 .locres 解析为 key、source、target 三列，供翻译与回填。",
+     "params": [
+      {
+       "id": "locres",
+       "label": "locres 文件",
+       "ph": "拖一个 .locres 进来",
+       "wide": true
+      },
+      {
+       "id": "csv",
+       "label": "输出 CSV",
+       "ph": "留空 = output\\locres_export\\同名 .csv",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{unrealocres}",
+      "export",
+      "{p:locres}",
+      "-o",
+      "{p:csv}"
+     ],
+     "outDefault": "export.csv",
+     "hidden": true
+    },
+    {
+     "id": "loc_import",
+     "nav": "locres 导入",
+     "title": "回灌 CSV 至 locres",
+     "desc": "以底包 locres 为基础写入 CSV 的 target 列（source 只作原文对照，不会顶替译文）；CSV 中新增的 key 会追加为新条目，并在输出 locres 旁生成 source/target 分明的三列对照表。",
+     "params": [
+      {
+       "id": "base",
+       "label": "底包 locres",
+       "ph": "原始 .locres",
+       "wide": true
+      },
+      {
+       "id": "csv",
+       "label": "翻译 CSV",
+       "ph": "key,source,target",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "输出 locres",
+       "ph": "留空 = output\\locres_import\\<底包名>_cn.locres",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{locmerge}",
+      "--base",
+      "{p:base}",
+      "--csv",
+      "{p:csv}",
+      "--out",
+      "{p:out}"
+     ],
+     "outDefault": "",
+     "hidden": true
+    },
+    {
+     "id": "loc_build",
+     "nav": "资产生成 locres",
+     "title": "由资产生成 locres",
+     "desc": "扫描 .uasset / .uexp / .umap 中的 FText，生成可用的 locres，可作为模板。",
+     "params": [
+      {
+       "id": "dir",
+       "label": "资产目录",
+       "ph": "例如 Content\\GameCode\\UI",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "输出 locres",
+       "ph": "留空 = output\\locres_build\\build.locres",
+       "wide": true
+      },
+      {
+       "id": "tpl",
+       "label": "模板 locres（可选）",
+       "ph": "留空 = 用内置头",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{loccheck}",
+      "build",
+      "{k:dir:--from-assets}",
+      "{k:out:--out}",
+      "{k:tpl:--template}"
+     ],
+     "outDefault": "Game.locres",
+     "hidden": true
+    },
+    {
+     "id": "pak_locres",
+     "nav": "PAK locres 检查",
+     "title": "检查游戏 PAK 是否有 locres 文件",
+     "desc": "扫描 Paks 目录、.pak 文件或游戏目录，列出每个 PAK 里是否包含 .locres 文件及其路径。加密 PAK 需填 AES Key。",
+     "params": [
+      {
+       "id": "aes",
+       "label": "AES Key（可选）",
+       "ph": "仅加密 PAK 需要，64 位十六进制",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{app}\\tools\\LocCheck\\paklocres.py",
+      "--path",
+      "{p:path}",
+      "{k:aes:--aes}"
+     ],
+     "hidden": true
+    },
+    {
+     "id": "text_font",
+     "nav": "字体转 ufont",
+     "title": "字体转 .ufont",
+     "desc": "UE4 的 .ufont 为裸字体字节，选择 ttf / otf 即可生成，输出文件名可自定义。",
+     "params": [
+      {
+       "id": "font",
+       "label": "字体文件",
+       "ph": "拖 .ttf / .otf 进来"
+      },
+      {
+       "id": "name",
+       "label": "输出文件名",
+       "ph": "留空 = 用字体名，自动补 .ufont"
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{loccheck}",
+      "font",
+      "{k:font:--font}",
+      "{k:name:--name}",
+      "{k:outdir:--out}"
+     ],
+     "outDefault": ""
+    },
+    {
+     "id": "textmap",
+     "title": "本地文本定位",
+     "nav": "本地文本定位",
+     "desc": "扫描资产中的 SourceString 与 FText，按有无 Key 查看位置；从目录或 PAK 建立并保存索引（以游戏名命名），离线查找文本与资产位置。"
+    },
+    {
+     "id": "textmap_proc",
+     "title": "进程文本定位",
+     "nav": "进程文本定位",
+     "desc": "选择游戏进程和语言，查看进程文本与当前画面识别结果。"
+    },
+    {
+     "id": "text_ai",
+     "nav": "AI文本翻译",
+     "title": "AI文本翻译",
+     "desc": "翻译单条文本或批量处理对照表。可设置译风，并用翻译对照库固定人名和术语。",
+     "params": []
+    }
+   ],
+   "dir": true,
+   "dirLabel": "资产目录（解包后的 Content）",
+   "keysPanel": "collapsible"
+  },
+  {
+   "id": "sig",
+   "no": "04",
+   "name": "绕签名",
+   "sub": "raosig · -fileopenlog",
+   "note": "免签名",
+   "ver": "v1.5",
+   "status": "ready",
+   "desc": "生成代理 DLL，为游戏命令行追加 -fileopenlog 等参数，使未签名 PAK 可被加载。",
+   "tasks": [
+    {
+     "id": "sig_list",
+     "nav": "列出可劫持 DLL",
+     "title": "列出可劫持 DLL",
+     "desc": "读取 EXE 导入表，按导出数量升序列出可用作代理宿主的系统 DLL。",
+     "params": [],
+     "cmd": [
+      "{py}",
+      "{raosig}",
+      "list",
+      "--exe",
+      "{exe}"
+     ]
+    },
+    {
+     "id": "sig_auto",
+     "nav": "部署",
+     "title": "一键生成并部署",
+     "desc": "自动选择宿主，编译代理 DLL 并部署至 EXE 同级目录。",
+     "params": [
+      {
+       "id": "arg",
+       "label": "注入参数",
+       "ph": "-fileopenlog",
+       "default": "-fileopenlog"
+      },
+      {
+       "id": "logf",
+       "label": "记录引擎打开的 pak/sig/locres",
+       "type": "check"
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{raosig}",
+      "auto",
+      "--exe",
+      "{exe}",
+      "{j:arg:--arg}",
+      "{f:logf:--log-files}"
+     ]
+    },
+    {
+     "id": "sig_build",
+     "nav": "指定宿主",
+     "title": "指定宿主生成",
+     "desc": "指定宿主 DLL 进行生成；勾选「部署」可直接写入 EXE 目录。",
+     "params": [
+      {
+       "id": "host",
+       "label": "宿主 DLL",
+       "ph": "XAPOFX1_5",
+       "default": "XAPOFX1_5"
+      },
+      {
+       "id": "arg",
+       "label": "注入参数",
+       "ph": "-fileopenlog",
+       "default": "-fileopenlog"
+      },
+      {
+       "id": "deploy",
+       "label": "编译后直接部署",
+       "type": "check",
+       "default": true
+      },
+      {
+       "id": "logf",
+       "label": "记录引擎打开的 pak/sig/locres",
+       "type": "check"
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{raosig}",
+      "build",
+      "--exe",
+      "{exe}",
+      "{k:host:--host}",
+      "{j:arg:--arg}",
+      "{f:deploy:--deploy}",
+      "{f:logf:--log-files}"
+     ]
+    },
+    {
+     "id": "sig_uninstall",
+     "nav": "卸载",
+     "title": "卸载并还原",
+     "desc": "删除代理 DLL，并还原已备份的原版 DLL。",
+     "params": [
+      {
+       "id": "host",
+       "label": "宿主 DLL",
+       "ph": "XAPOFX1_5",
+       "default": "XAPOFX1_5"
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{raosig}",
+      "uninstall",
+      "--exe",
+      "{exe}",
+      "{k:host:--host}"
+     ]
+    }
+   ],
+   "dir": "exe",
+   "dirLabel": "游戏 Shipping 路径（.exe）",
+   "keysPanel": "none"
+  },
+  {
+   "id": "pak",
+   "no": "05",
+   "name": "PAK",
+   "sub": "repak unpack / pack · retoc",
+   "note": "解包与打包",
+   "ver": "v1.0",
+   "status": "ready",
+   "desc": "普通 PAK 走 repak、IoStore（.utoc/.ucas）走 retoc；解包和打包都收在这一栏，上面四个子页分别对应两种容器的两个方向。加密包需填写 AES 密钥。",
+   "tasks": [
+    {
+     "id": "pak_ue4_unpack",
+     "nav": "普通 PAK · 解包",
+     "title": "普通 PAK · 解包",
+     "desc": "使用 repak 解包：载入后显示头信息与文件清单，开始后按挂载点 ../../../ 释放到目标目录。",
+     "cmd": [
+      "{repak}",
+      "{k:aes:--aes-key}",
+      "unpack",
+      "{p:pak}",
+      "{k:out:-o}",
+      "-s",
+      "../../../",
+      "{f:force:--force}"
+     ],
+     "params": [
+      {
+       "id": "pak",
+       "label": "PAK 文件",
+       "ph": "拖一个 .pak 进来",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "解包目录",
+       "ph": "留空 = output\\pak_ue4_unpack\\<同名>_unpack"
+      },
+      {
+       "id": "aes",
+       "label": "AES KEY（可选）",
+       "ph": "32 位 hex，加密包才需要"
+      },
+      {
+       "id": "force",
+       "label": "覆盖已有文件（--force）",
+       "type": "check"
+      }
+     ],
+     "name": "普通 PAK · 解包"
+    },
+    {
+     "id": "pak_ue4_pack",
+     "nav": "普通 PAK · 打包",
+     "title": "普通 PAK · 打包",
+     "desc": "使用 repak 打包：输入目录的顶层即挂载点下的内容，默认前缀 ../../../。",
+     "cmd": [
+      "{repak}",
+      "pack",
+      "{p:dir}",
+      "{p:out}",
+      "{k:mount:-m}",
+      "{k:version:--version}",
+      "{f:comp:--compression}"
+     ],
+     "params": [
+      {
+       "id": "dir",
+       "label": "输入目录",
+       "ph": "要打包的文件夹",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "输出 PAK",
+       "ph": "留空 = output\\pak_ue4_pack\\<目录名>.pak"
+      },
+      {
+       "id": "mount",
+       "label": "挂载点",
+       "ph": "../../../"
+      },
+      {
+       "id": "version",
+       "label": "PAK 版本",
+       "ph": "留空 = V11（可填 V8B / V10）",
+       "default": "V11"
+      },
+      {
+       "id": "comp",
+       "label": "压缩（可选）",
+       "ph": "Zlib / Oodle / 留空不压",
+       "wide": true
+      }
+     ],
+     "name": "普通 PAK · 打包"
+    },
+    {
+     "id": "pak_io_unpack",
+     "name": "IoStore · 解包",
+     "outDefault": "",
+     "cmd": [
+      "{retoc}",
+      "{k:aes:--aes-key}",
+      "unpack",
+      "{p:utoc}",
+      "{p:out}"
+     ],
+     "params": [
+      {
+       "id": "utoc",
+       "label": "UTOC 容器",
+       "ph": "拖一个 .utoc 进来（同目录需有 .ucas）"
+      },
+      {
+       "id": "out",
+       "label": "解包目录",
+       "ph": "留空 = output\\pak_io_unpack\\<同名>_unpack"
+      },
+      {
+       "id": "aes",
+       "label": "AES KEY（可选）",
+       "ph": "32 位 hex，加密包才需要"
+      }
+     ],
+     "title": "IoStore · 解包",
+     "nav": "IoStore · 解包",
+     "desc": "使用 retoc unpack 解包 .utoc（需同目录下的同名 .ucas）；加密容器需填写 AES 密钥。"
+    },
+    {
+     "id": "pak_io_pack",
+     "name": "IoStore · 打包",
+     "outDefault": "",
+     "cmd": [
+      "{retoc}",
+      "{k:aes:--aes-key}",
+      "to-zen",
+      "{k:version:--version}",
+      "{p:dir}",
+      "{p:out}"
+     ],
+     "params": [
+      {
+       "id": "dir",
+       "label": "输入目录",
+       "ph": "要打包的文件夹（含 .uasset/.uexp/.ubulk）"
+      },
+      {
+       "id": "out",
+       "label": "输出 UTOC",
+       "ph": "留空 = output\\pak_io_pack\\<目录名>.utoc"
+      },
+      {
+       "id": "version",
+       "label": "引擎版本",
+       "ph": "UE4_26",
+       "default": "UE4_26"
+      },
+      {
+       "id": "aes",
+       "label": "AES KEY（可选）",
+       "ph": "32 位 hex，要加密才填"
+      }
+     ],
+     "title": "IoStore · 打包",
+     "nav": "IoStore · 打包",
+     "desc": "使用 retoc to-zen 将已 cook 的目录打包为 .utoc / .ucas / .pak；引擎版本按 UE4_26、UE5_3 填写。"
+    }
+   ],
+   "dir": false,
+   "dirLabel": "游戏目录（只用来找 pak，可留空）",
+   "keysPanel": "collapsible"
+  },
+  {
+   "id": "fmodel",
+   "name": "FMODEL",
+   "ver": "v1.1",
+   "status": "ready",
+   "desc": "启动 FModel，浏览 PAK / IoStore 容器，导出模型、贴图与数据表；支持快速换 mapping 与 UE 版本。",
+   "tasks": [
+    {
+     "id": "launch_fmodel",
+     "nav": "启动",
+     "title": "启动 FModel",
+     "launch": true,
+     "desc": "点击「开始」启动 FModel。",
+     "cmd": [
+      "{fmodel}"
+     ],
+     "params": []
+    }
+   ],
+   "kind": "tool",
+   "dir": true,
+   "dirLabel": "游戏目录",
+   "no": "07",
+   "keysPanel": "always"
+  },
+  {
+   "id": "dump",
+   "name": "DUMP",
+   "ver": "v1.1",
+   "status": "ready",
+   "desc": "启动 jmap_dumper，注入后采集 UE 反射信息，生成 .jmap / .usmap 映射。",
+   "tasks": [
+    {
+     "id": "launch_dumper",
+     "nav": "启动",
+     "title": "启动 jmap_dumper",
+     "launch": true,
+     "desc": "点击「开始」启动 jmap_dumper。",
+     "cmd": [
+      "{dumper}"
+     ],
+     "params": []
+    }
+   ],
+   "kind": "tool",
+   "no": "08"
+  },
+  {
+   "id": "workflow",
+   "no": "09",
+   "name": "工作流",
+   "sub": "三条流水线折叠在一起 · 展开即用",
+   "note": "快速流程",
+   "ver": "v1.0",
+   "status": "ready",
+   "desc": "待完善",
+   "tasks": [
+    {
+     "id": "utoc_aes",
+     "nav": "① AES 检测",
+     "title": "检测 AES 加密并提取密钥",
+     "desc": "检查 Paks 里的 .utoc / .pak 是否加密；未加密会直接提示「没有 AES 加密，无需填写」；加密时只按「已收录密钥 → UEKeyHunter 代码扫描 → AESDumpster」三种方式查找，只有通过 pak/ucas/retoc 校验的 KEY 才会显示并收录。三种都没成功会提示到「AES 提取」模块内存扫描或手动处理，不会自动跑内存。",
+     "params": [
+      {
+       "id": "paksdir",
+       "label": "Paks 目录",
+       "ph": "留空会自动从游戏目录 / Shipping.exe 推断",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\utoc-aes.js",
+      "--paks={p:paksdir}",
+      "--retoc={retoc}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_usmap",
+     "nav": "② usmap 导出",
+     "title": "使用 Dumper-7 导出 usmap",
+     "desc": "点「开始」后如果游戏没在运行，会自动启动 Shipping.exe，等待指定秒数再注入；如果 C:\\Dumper-7 里已有该游戏、且比游戏 exe 新的映射，会直接复用到 tools\\Mappings，不启动、不注入、不会让游戏崩溃。勾选「强制重新注入」可忽略已有映射，重新启动游戏并注入 Dumper-7，生成后收录为 游戏名_版本号.usmap。注入有可能导致游戏崩溃，请先保存进度。",
+     "params": [
+      {
+       "id": "exe",
+       "label": "Shipping.exe 路径",
+       "ph": "自动填入上面识别到的 Shipping.exe",
+       "wide": true
+      },
+      {
+       "id": "wait",
+       "label": "启动后等待（秒）",
+       "ph": "默认 15",
+       "default": "15"
+      },
+      {
+       "id": "force",
+       "label": "强制重新注入（忽略已有映射）",
+       "type": "check"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\dump-usmap.js",
+      "--exe={p:exe}",
+      "--wait={p:wait}",
+      "{f:force:--force}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_unpack",
+     "nav": "③ 解包 UTOC",
+     "title": "解包 UTOC 为 legacy 资产",
+     "desc": "使用 retoc to-legacy 把 .utoc / Paks 目录转成 legacy 资产，并在同级创建 _P 打包目录（只创建、不复制解包文件，只放要覆盖的字体 / locres / 资产）；加密容器需填写 AES 密钥，引擎版本留空则自动识别。",
+     "params": [
+      {
+       "id": "srcdir",
+       "label": "Paks 目录 / .utoc 所在目录",
+       "ph": "拖入目录，或留空使用上面探测到的 Paks",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "原始解包目录",
+       "ph": "留空 = 工具箱目录\\workspace\\游戏文件夹名",
+       "wide": true
+      },
+      {
+       "id": "work",
+       "label": "打包工作目录（_P）",
+       "ph": "留空 = 原始解包目录_P；只创建，不复制解包文件",
+       "pick": "dir",
+       "wide": true
+      },
+      {
+       "id": "version",
+       "label": "引擎版本（可选）",
+       "ph": "留空自动识别，例如 UE4_26"
+      },
+      {
+       "id": "aes",
+       "label": "AES KEY（可选）",
+       "ph": "32 位 hex，加密包才需要"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\utoc-unpack.js",
+      "--retoc={retoc}",
+      "--srcdir={p:srcdir}",
+      "--out={p:out}",
+      "--work={p:work}",
+      "--version={p:version}",
+      "--aes={p:aes}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_assets",
+     "nav": "④ 资产查看",
+     "title": "资产查看（打开 FModel）",
+     "desc": "点「开始」打开 tools\\FModel，FModel 窗口底部会覆盖一条蓝色加载提示「正在加载 pak… 已等待 N 秒」，切换回 FModel 时可见；工具箱输出和 FModel 标题栏也会同步显示计时，完成后提示自动消失并恢复原来的状态栏。首次加载 2GB 的 ucas 通常需要 1-2 分钟。进入本页会自动把 FModel 的游戏目录指向正确的 Content\\Paks 上一级（例如 J:\\Goregasm\\Goregasm），并把已找到的 AES 和当前游戏的 usmap（本地映射文件）写入该游戏的 FModel 配置；如果 FModel 已经打开，请先关闭再点开始，否则配置不生效。页面顶部会显示当前游戏的 usmap 路径和 AES 状态：无AES加密、有AES但未找到AES，或已找到的 AES KEY（可复制）。没有 usmap 会提示先执行「② usmap 导出」。",
+     "params": [],
+     "cmd": [
+      "{node}",
+      "{tool}\\open-fmodel.js",
+      "--fmodel={fmodel_tools}",
+      "--timeout=240"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_assets_info",
+     "hidden": true,
+     "nav": "资产查看信息",
+     "title": "资产查看信息",
+     "desc": "供资产查看页面读取 usmap / AES 状态。",
+     "params": [
+      {
+       "id": "game",
+       "label": "游戏目录",
+       "wide": true
+      },
+      {
+       "id": "aes",
+       "label": "AES KEY（可选）"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\utoc-assets.js",
+      "--game={p:game}",
+      "--aes={p:aes}",
+      "--mappings={mappings}",
+      "--fmodel={fmodel_tools}",
+      "--no-launch"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_font",
+     "nav": "⑤ 替换字体",
+     "title": "替换字体",
+     "desc": "请使用 FModel 找到 pak 包下 ttf/ufont 的路径，并把路径粘贴在 FMODEL 字体路径里。工具箱会自动在打包工作目录里创建对应的字体文件。默认字体为 tools\\FONT\\xiawuxiheixinban.ttf，也可以拖入自己的字体。",
+     "params": [
+      {
+       "id": "srcdir",
+       "label": "打包工作目录（_P）",
+       "ph": "默认 = workspace\\游戏文件夹名_P",
+       "wide": true
+      },
+      {
+       "id": "paths",
+       "label": "FModel 字体路径（每行一个）",
+       "ph": "直接粘贴多行，每行一个路径，例如：\nEngine/Content/Slate/Fonts/Roboto-Regular.ufont\nEngine/Content/Slate/Fonts/Roboto-Bold.ttf",
+       "type": "textarea",
+       "rows": 5,
+       "pick": "none",
+       "wide": true
+      },
+      {
+       "id": "font",
+       "label": "替换字体（ttf/otf）",
+       "ph": "拖入字体，留空 = tools\\FONT\\xiawuxiheixinban.ttf",
+       "pick": "font",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\replace-engine-fonts.js",
+      "--root={p:srcdir}",
+      "--paths={p:paths}",
+      "--font={p:font}",
+      "--py={py}",
+      "--loccheck={loccheck}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_loc_export",
+     "nav": "⑥ 导出 locres",
+     "title": "检测并导出 locres",
+     "desc": "默认递归扫描原始解包目录 workspace\\游戏名\\游戏名，找到 .locres 就逐个导出为 output\\locres_csv\\utoc_....csv；没有就提示本游戏没有 locres，并建议用第7步扫描资产文本。勾选「没有 locres 时自动创建」会在 _P 里创建 Content\\Localization\\游戏名\\en\\Game.locres。",
+     "params": [
+      {
+       "id": "srcdir",
+       "label": "原始解包目录",
+       "ph": "留空 = workspace\\游戏名\\游戏名",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "CSV 输出目录",
+       "ph": "留空 = output\\locres_csv",
+       "default": "{out}\\locres_csv",
+       "wide": true
+      },
+      {
+       "id": "create",
+       "label": "没有 locres 时自动创建（在 _P 里）",
+       "type": "check"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\utoc-loc-export.js",
+      "--root={p:srcdir}",
+      "--out={p:out}",
+      "--py={py}",
+      "--loccheck={loccheck}",
+      "{f:create:--create}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_text_scan",
+     "nav": "⑦ 扫描资产文本",
+     "title": "扫描资产文本（FText / 裸串）",
+     "desc": "扫描原始解包目录（如果当前填的是 _P，会自动改回原始目录；如果填的是游戏安装目录，只有 Content\\Paks 的 .pak/.utoc/.ucas 时会自动改到 workspace\\游戏名 的解包目录继续扫描；打包工作目录（_P）会自动带入第③步保存的值，并在输出里打印一行「打包工作目录」）：复用 STFinder 输出组合/带key/裸文本报告；把含「只能改 uexp」裸文本的原始 .uasset/.uexp/.umap 复制到打包工作目录 _P（已存在的不覆盖），并生成 output\\游戏名_only_uexp_AssetGui.tsv（text + _P 里的资产路径）。TSV 路径会打印在输出里；下一步可打开 UAssetGUI 汉化，或打开 TSV 所在目录。",
+     "params": [
+      {
+       "id": "dir",
+       "label": "所扫描资产目录",
+       "ph": "留空 = 上面解包生成的工作目录",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "输出 CSV",
+       "ph": "留空 = output\\utoc_text_scan.csv",
+       "default": "{outdir}\\utoc_text_scan.csv",
+       "wide": true
+      },
+      {
+       "id": "work",
+       "label": "打包工作目录（_P）",
+       "ph": "留空 = 解包目录_P；自动带入第③步保存的目录",
+       "pick": "dir",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{tool}\\utoc_asset_scan.py",
+      "--dir={p:dir}",
+      "--out={p:out}",
+      "--state={outdir}",
+      "--work={p:work}",
+      "--stfinder={stfinder}"
+     ],
+     "outDefault": "utoc_text_scan.csv",
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_open_tsv",
+     "nav": "⑧ 打开 only_uexp TSV",
+     "title": "打开 only_uexp TSV 所在目录",
+     "desc": "在资源管理器里定位第7步生成的 output\\游戏名_only_uexp_AssetGui.tsv，便于查看要改的文本和对应资产路径。",
+     "params": [],
+     "cmd": [
+      "{node}",
+      "{tool}\\open-tsv.js",
+      "--out={outdir}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_uassetgui",
+     "nav": "⑨ UAssetGUI 汉化",
+     "title": "打开 UAssetGUI 汉化 only_uexp 资产",
+     "desc": "打开 tools\\UAssetGUI\\UAssetGUI.exe（按工具箱相对位置定位），并自动载入第7步整理出的 .umap（优先）或 .uasset；即使还没生成 TSV/umap，也会直接打开 UAssetGUI。按 output\\游戏名_only_uexp_AssetGui.tsv 对照修改文本，保存后再继续回灌/打包。UAssetGUI 使用 tools\\UAssetGUI\\Data 便携缓存，不再使用 C 盘缓存。",
+     "params": [],
+     "cmd": [
+      "{node}",
+      "{tool}\\open-uassetgui.js",
+      "--out={outdir}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_loc_import",
+     "nav": "⑩ 生成翻译 CSV",
+     "title": "生成 UnrealLocres 可导入的翻译 CSV",
+     "desc": "读取第⑦步带 key 报告里的资产，把有 key 的 FText 生成/合并成 output\\游戏名_locres_translate.csv（key,source,target，UTF-8 BOM，target 留空待翻译），重复运行保留已翻译的 target。路径会打印为 TRANSLATE_CSV，可用「打开翻译 CSV」在资源管理器定位；翻译完成后执行下一步「⑩ 封装 locres 到 _P」。",
+     "params": [
+      {
+       "id": "dir",
+       "label": "所扫描资产目录",
+       "ph": "留空 = 自动推断 workspace\\游戏名",
+       "wide": true
+      },
+      {
+       "id": "work",
+       "label": "打包工作目录（_P）",
+       "ph": "留空 = 解包目录_P；自动带入第③步保存的目录",
+       "pick": "dir",
+       "wide": true
+      },
+      {
+       "id": "csv",
+       "label": "翻译 CSV",
+       "ph": "留空 = output\\游戏名_locres_translate.csv",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{tool}\\utoc_loc_build.py",
+      "--dir={p:dir}",
+      "--work={p:work}",
+      "--csv={p:csv}",
+      "--state={outdir}",
+      "--stfinder={stfinder}",
+      "--loccheck={loccheck}",
+      "--unrealocres={unrealocres_toolbox}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_open_locres_csv",
+     "nav": "打开翻译 CSV",
+     "title": "打开 locres 翻译 CSV 所在目录",
+     "desc": "在资源管理器里定位第⑩步生成的 output\\游戏名_locres_translate.csv；翻译完成后执行「⑩ 封装 locres 到 _P」。",
+     "params": [],
+     "cmd": [
+      "{node}",
+      "{tool}\\open-locres-csv.js",
+      "--out={outdir}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_loc_pack",
+     "nav": "⑩ 封装 locres 到 _P",
+     "title": "CSV 已翻译完毕：封装 locres 到 _P",
+     "desc": "确认翻译 CSV 已翻译完成后执行：先用 LocCheck 生成底包（所有 key 都在，空译文用原文兜底），再用 tools\\UnrealLocres 导入 target，写到 _P\\游戏\\Content\\Localization\\游戏\\<语言>\\Game.locres。默认读取 output\\游戏名_locres_translate.csv。",
+     "params": [
+      {
+       "id": "dir",
+       "label": "所扫描资产目录",
+       "ph": "留空 = 自动推断 workspace\\游戏名",
+       "wide": true
+      },
+      {
+       "id": "work",
+       "label": "打包工作目录（_P）",
+       "ph": "留空 = 解包目录_P；自动带入第③步保存的目录",
+       "pick": "dir",
+       "wide": true
+      },
+      {
+       "id": "csv",
+       "label": "翻译 CSV",
+       "ph": "留空 = output\\游戏名_locres_translate.csv",
+       "wide": true
+      },
+      {
+       "id": "lang",
+       "label": "语言目录",
+       "ph": "en",
+       "default": "en"
+      }
+     ],
+     "cmd": [
+      "{py}",
+      "{tool}\\utoc_loc_build.py",
+      "--dir={p:dir}",
+      "--work={p:work}",
+      "--csv={p:csv}",
+      "--state={outdir}",
+      "--lang={p:lang}",
+      "--stfinder={stfinder}",
+      "--loccheck={loccheck}",
+      "--unrealocres={unrealocres_toolbox}",
+      "--build"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_pak_fontloc",
+     "nav": "⑪ 封装字体和locres",
+     "title": "封装字体与 locres 为 patch pak",
+     "desc": "先在 _P 根目录生成 createPakFileList.txt（字体 .ufont/.ttf/.otf 与 .locres 的索引，UnrealPak 响应文件格式，路径打印为 PAKLIST），再用 tools\\UnrealPak\\UnrealPak.exe 封装成 <游戏名>_Chinese_Font_P.pak，输出到游戏 Content\\Paks。请先执行本步，再执行下一步「⑫ 打包 UTOC」。",
+     "params": [
+      {
+       "id": "srcdir",
+       "label": "资产目录（_P）",
+       "ph": "留空 = 解包目录_P；自动带入第③步保存的目录",
+       "wide": true
+      },
+      {
+       "id": "paks",
+       "label": "游戏 Paks 目录",
+       "ph": "留空 = 自动识别 FModel / 当前游戏的 Content\\Paks",
+       "pick": "dir",
+       "wide": true
+      },
+      {
+       "id": "compress",
+       "label": "压缩 pak（-compress）",
+       "type": "check"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\utoc-pak-fontloc.js",
+      "--unrealpak={unrealpak_toolbox}",
+      "--srcdir={p:srcdir}",
+      "--paks={p:paks}",
+      "{f:compress:--compress}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_repack",
+     "nav": "⑫ 打包 UTOC",
+     "title": "打包回 UTOC（输出到游戏 Paks）",
+     "desc": "使用 retoc to-zen 把回灌后的资产目录重新打包为 .utoc / .ucas；固定输出到游戏文件夹的 Content\\Paks（自动识别或手填），文件名 <游戏名>_Chinese_P（如 Goregasm_Chinese_P.utoc / .ucas，同名 .pak 为占位）。字体/locres 由第⑪步单独生成 <游戏名>_Chinese_Font_P.pak。引擎版本留空时按 FModel 自动识别。",
+     "params": [
+      {
+       "id": "srcdir",
+       "label": "资产目录（已回灌）",
+       "ph": "解包并替换 locres 后的目录（_P）",
+       "wide": true
+      },
+      {
+       "id": "paks",
+       "label": "游戏 Paks 目录",
+       "ph": "留空 = 自动识别 FModel / 当前游戏的 Content\\Paks",
+       "pick": "dir",
+       "wide": true
+      },
+      {
+       "id": "version",
+       "label": "引擎版本",
+       "ph": "留空 = 自动识别（如 UE5_5、UE4_26）"
+      },
+      {
+       "id": "aes",
+       "label": "AES KEY（可选）",
+       "ph": "32 位 hex，要加密才填"
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\utoc-repack.js",
+      "--retoc={retoc}",
+      "--srcdir={p:srcdir}",
+      "--paks={p:paks}",
+      "--version={p:version}",
+      "--aes={p:aes}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_find",
+     "hidden": true,
+     "nav": "查找游戏目录",
+     "title": "按文件夹名查找游戏目录",
+     "desc": "拖入的文件夹拿不到真实路径时，按文件夹名在本机查找 UE 游戏根目录。",
+     "params": [
+      {
+       "id": "name",
+       "label": "文件夹名",
+       "wide": true
+      },
+      {
+       "id": "hint",
+       "label": "上次游戏目录",
+       "wide": true
+      }
+     ],
+     "cmd": [
+      "{node}",
+      "{tool}\\find-game.js",
+      "--name={p:name}",
+      "--hint={p:hint}"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "utoc_clean_workspace",
+     "nav": "清理 workspace",
+     "title": "清理 workspace 文件夹",
+     "desc": "列出 workspace 第一层文件夹（带占用大小），可多选；点「删除所选」后会再次确认。只删除选中的第一层文件夹，不影响游戏安装目录。",
+     "params": [],
+     "cmd": [
+      "{pwsh}",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-WindowStyle",
+      "Hidden",
+      "-File",
+      "{tool}\\cleanup-workspace.ps1"
+     ],
+     "group": "utoc",
+     "groupName": "UTOC汉化流"
+    },
+    {
+     "id": "loc_unpack",
+     "nav": "① 解包 pak",
+     "title": "解包 pak 到目录",
+     "desc": "repak unpack：把汉化包或原包解开成 Content 树。挂载前缀固定 ../../../，所以目录顶层就是 Content 下的内容。",
+     "cmd": [
+      "{repak}",
+      "{k:aes:--aes-key}",
+      "unpack",
+      "{p:pak}",
+      "{k:out:-o}",
+      "-s",
+      "../../../",
+      "{f:force:--force}"
+     ],
+     "params": [
+      {
+       "id": "pak",
+       "label": "PAK 文件",
+       "ph": "要解包的 .pak",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "输出目录",
+       "ph": "留空 = 同名 _unpack 目录",
+       "wide": true
+      },
+      {
+       "id": "aes",
+       "label": "AES key",
+       "ph": "未加密留空"
+      },
+      {
+       "id": "force",
+       "label": "覆盖已有文件",
+       "type": "check"
+      }
+     ],
+     "group": "loc",
+     "groupName": "正常汉化流"
+    },
+    {
+     "id": "loc_export",
+     "nav": "② 导出 CSV",
+     "title": "导出 locres 为 CSV",
+     "desc": "用 UnrealLocres 导出全表（key/source/target 三列），改完再导回去。",
+     "cmd": [
+      "{unrealocres}",
+      "export",
+      "{p:locres}",
+      "-o",
+      "{p:csv}"
+     ],
+     "params": [
+      {
+       "id": "locres",
+       "label": "locres 文件",
+       "ph": "解包树里的 Game.locres",
+       "wide": true
+      },
+      {
+       "id": "csv",
+       "label": "输出 CSV",
+       "ph": "留空 = 同名 .csv",
+       "wide": true
+      }
+     ],
+     "group": "loc",
+     "groupName": "正常汉化流"
+    },
+    {
+     "id": "loc_import",
+     "nav": "③ 合并 CSV",
+     "title": "合并 CSV 回 locres",
+     "desc": "locmerge：以原 locres 为底，按 key 覆盖 CSV 里的译文；只动 target 列，key 与原文不动。",
+     "cmd": [
+      "{py}",
+      "{locmerge}",
+      "--base",
+      "{p:base}",
+      "--csv",
+      "{p:csv}",
+      "--out",
+      "{p:out}"
+     ],
+     "params": [
+      {
+       "id": "base",
+       "label": "原始 locres",
+       "ph": "游戏里那份 Game.locres",
+       "wide": true
+      },
+      {
+       "id": "csv",
+       "label": "译文 CSV",
+       "ph": "改好的 CSV",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "输出 locres",
+       "ph": "留空 = <原名>_cn.locres",
+       "wide": true
+      }
+     ],
+     "group": "loc",
+     "groupName": "正常汉化流"
+    },
+    {
+     "id": "loc_pack",
+     "nav": "④ 重打包",
+     "title": "repak 重打包 pak",
+     "desc": "把改好的 Content 树重新打成 _P.pak。版本选 V11（UE4/UE5 通用），挂载点 ../../../。",
+     "cmd": [
+      "{repak}",
+      "pack",
+      "{p:dir}",
+      "{p:out}",
+      "{k:mount:-m}",
+      "{k:version:--version}",
+      "{f:comp:--compression}"
+     ],
+     "params": [
+      {
+       "id": "dir",
+       "label": "输入目录",
+       "ph": "含 Content 下层结构的目录",
+       "wide": true
+      },
+      {
+       "id": "out",
+       "label": "输出 PAK",
+       "ph": "ZZZ_xxx_P.pak",
+       "wide": true
+      },
+      {
+       "id": "mount",
+       "label": "挂载点",
+       "ph": "../../../",
+       "default": "../../../"
+      },
+      {
+       "id": "version",
+       "label": "PAK 版本",
+       "ph": "V11",
+       "default": "V11"
+      },
+      {
+       "id": "comp",
+       "label": "压缩",
+       "type": "check"
+      }
+     ],
+     "group": "loc",
+     "groupName": "正常汉化流"
+    },
+    {
+     "id": "loc_deploy",
+     "nav": "⑤ 投放",
+     "title": "投放 pak 到游戏 Paks",
+     "desc": "复制成品 pak 进 Content\\Paks，同名旧文件先备份为 <名>.bak-<时间>，避免把好包覆盖丢。",
+     "cmd": [
+      "{py}",
+      "{release}",
+      "deploy",
+      "--pak",
+      "{p:pak}",
+      "--paks",
+      "{p:paks}"
+     ],
+     "params": [
+      {
+       "id": "pak",
+       "label": "成品 PAK",
+       "ph": "刚打包出来的 _P.pak",
+       "wide": true
+      },
+      {
+       "id": "paks",
+       "label": "游戏 Paks 目录",
+       "ph": "留空 = 自动从游戏目录推",
+       "wide": true
+      }
+     ],
+     "group": "loc",
+     "groupName": "正常汉化流"
+    }
+   ],
+   "dir": true,
+   "dirLabel": "游戏目录",
+   "keysPanel": "paks",
+   "groups": [
+    {
+     "id": "utoc",
+     "name": "UTOC汉化流",
+     "sub": "拖游戏文件夹 · 自动识别并缓存 Shipping.exe / Paks"
+    },
+    {
+     "id": "loc",
+     "name": "正常汉化流",
+     "sub": "传统 pak · locres 改表重打包"
+    }
+   ]
+  }
+ ]
+}

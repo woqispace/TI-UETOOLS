@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="logo.ico"><title>TI UETOOLS</title><!-- ROUND 19: DEFAULT THEME LIGHT --><script>try{var _t=localStorage.getItem("ti-theme");document.documentElement.setAttribute("data-theme", (_t==="dark"||_t==="pink")?_t:"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}</script><link rel="stylesheet" href="style.css?v=204">
+<link rel="stylesheet" href="tool-layout.css?v=2">
+<link rel="stylesheet" href="text-hanhua.css?v=4"></head><body>  <!-- ROUND 79: 首次启动的使用说明（含首次语言选择） -->  <div class="guide-mask" id="guideMask" hidden>    <div class="guide-box" role="dialog" aria-modal="true">      <div class="guide-lang" id="guideLang">        <button type="button" class="gl-btn on" data-glang="zh">简体中文</button>        <button type="button" class="gl-btn" data-glang="en">English</button>      </div>      <h3 class="guide-title" data-i18n="使用说明">使用说明</h3>      <p class="guide-sub" data-i18n="三段说明覆盖核心工作流，可直接开始。">三段说明覆盖核心工作流，可直接开始。</p>      <div class="guide-sec">        <b data-i18n="工具定位">工具定位</b>        <p data-i18n="面向 UE4 / UE5 本地化的集成工具链：AES 密钥提取、PAK 解包与重打包、locres 导入导出、文本定位、字体转换与签名绕过，全部收敛在同一窗口内完成。">面向 UE4 / UE5 本地化的集成工具链：AES 密钥提取、PAK 解包与重打包、locres 导入导出、文本定位、字体转换与签名绕过，全部收敛在同一窗口内完成。</p>      </div>      <div class="guide-sec">        <b data-i18n="基本流程">基本流程</b>        <p data-i18n="左侧选择工具，填入输入与输出路径，执行「开始」；运行日志与错误信息统一输出至下方面板，可按需清空或导出。">左侧选择工具，填入输入与输出路径，执行「开始」；运行日志与错误信息统一输出至下方面板，可按需清空或导出。</p>      </div>      <div class="guide-sec">        <b data-i18n="快捷键">快捷键</b>        <ul class="guide-keys">          <li><kbd>Tab ×2</kbd><span data-i18n="返回主页（双击）">返回主页（双击）</span></li>          <li><kbd>Tab</kbd><span data-i18n="按住唤出工具轮盘，移动鼠标选取，松开即切换">按住唤出工具轮盘，移动鼠标选取，松开即切换</span></li>          <li><kbd>~</kbd><span data-i18n="按住唤出当前工具的子功能轮盘">按住唤出当前工具的子功能轮盘</span></li>          <li><kbd>Space</kbd><span data-i18n="执行当前任务；运行中长按至进度条完成即停止">执行当前任务；运行中长按至进度条完成即停止</span></li>        </ul>        <p class="guide-tip" data-i18n="全部键位可在「设置 → 快捷键」中重新绑定。">全部键位可在「设置 → 快捷键」中重新绑定。</p>      </div>      <div class="guide-acts">        <button class="btn ghost" id="guideAgain" data-i18n="知道了">知道了</button>      </div>    </div>  </div><div id="splash">  <img class="lg-light" src="logo-ti-black.webp" alt="">  <img class="lg-dark" src="logo-ti-white.webp" alt=""><img class="lg-pink" src="logo-ti-pink.webp" alt=""></div><div class="app"><div class="winbar">  <div class="wbrand"><img class="lg-light" src="logo-ti-black.webp" alt=""><img class="lg-dark" src="logo-ti-white.webp" alt=""><img class="lg-pink" src="logo-ti-pink.webp" alt=""><span>工具箱<em>TI UETOOLS</em></span></div>  <div class="dragzone" id="dragzone"></div>  <div class="winctrls">    <button id="wmin" title="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>    <button id="wmax" title="最大化"><svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.2"/></svg></button>    <button id="wclose" class="danger" title="关闭"><svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4"/></svg></button>  </div></div>  <!-- 侧边栏：工具列表 -->  <div class="work"><aside class="side">    <div class="brand">      <div class="logo"><img class="lg-light" src="logo-ti-black.webp" alt="TI"><img class="lg-dark" src="logo-ti-white.webp" alt="TI"></div>      <div class="brand-txt">        <h1>工具箱</h1>        <p>TI UETOOLS</p>      </div>    </div>    <nav id="nav"></nav>    <div class="side-foot">      <button id="newVer" class="newver" hidden>新版本可用</button>      <button id="gear" class="gear" title="菜单">        <svg viewBox="0 0 24 24" aria-hidden="true">          <path d="M12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm7.43-2.53c.04-.31.07-.63.07-.97s-.03-.66-.07-.97l2.11-1.63a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.48 1a7.3 7.3 0 0 0-1.69-.98l-.37-2.65a.5.5 0 0 0-.5-.43h-4a.5.5 0 0 0-.5.43l-.37 2.65c-.6.24-1.17.57-1.69.98l-2.48-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.63c-.04.31-.07.63-.07.97s.03.66.07.97l-2.11 1.63a.5.5 0 0 0-.12.64l2 3.46c.14.24.42.34.6.22l2.48-1c.52.4 1.09.74 1.69.98l.37 2.65c.04.24.25.43.5.43h4c.25 0 .46-.19.5-.43l.37-2.65c.6-.24 1.17-.57 1.69-.98l2.48 1c.2.08.46-.02.6-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.63z"/>        </svg>      </button>      <a id="supportMe" class="support" href="https://ifdian.net/a/Tirely114514" target="_blank" rel="noopener" title="爱发电">支持我</a>    </div>  </aside>  <!-- 主区 -->  <main class="main">    <div id="dirbar">    <header class="topbar">      <div class="field grow">        <label>游戏目录</label>        <input id="game" data-pick="dir" spellcheck="false" autocomplete="off" placeholder="可直接 Ctrl+V 粘贴路径，或点「查找目录」手动选择">        <datalist id="dirhist"></datalist>      </div>                <button id="browse" class="btn ghost">查找目录</button>    </header>    <header class="topbar" id="pakbar" hidden>      <div class="field grow">        <label>PAK 路径</label>        <input id="pakPath" data-pick="pak" spellcheck="false" autocomplete="off" placeholder="Paks 目录或 .pak 文件（可直接 Ctrl+V 粘贴路径）">      </div>      <button id="pakBrowse" class="btn ghost" type="button">选择 PAK</button>    </header>    <div class="paths">      <div class="path"><span>exe</span><b id="exe">—</b></div>      <div class="path"><span>pak</span><b id="pak">—</b></div>    </div>
+    </div>
+    <section class="home" id="homePane" hidden>      <div class="home-hero">        <div class="tz" id="homeType"></div>        <div class="home-sign">— <b>Tirely</b></div>      </div>      <div class="pill-row" id="pillRow"><button id="logPill" class="log-pill" title="打开更新日志">更新日志</button></div>
+      <div class="home-log" id="homeLogBox">        <button id="homeLogToggle" class="home-log-tab">更新日志</button>        <div class="home-log-head"><span class="log-tabs"><button class="log-tab on" data-view="log">更新日志</button><button class="log-tab" data-view="road">更新计划</button></span><span class="home-log-act"><button id="logRefresh" class="btn ghost tiny">刷新</button><button id="homeLogClose" class="btn ghost tiny">收起</button></span></div>        <div class="home-log-body" id="homeLog">加载中…</div>      </div>    </section>    <header class="topbar" id="outbar" hidden><div class="field grow"><label>输出目录</label><input id="textOut" spellcheck="false" autocomplete="off" placeholder="留空 = 设置中的默认输出目录（可直接 Ctrl+V 粘贴）"><datalist id="outdirhist"></datalist></div><button id="textOutPick" class="btn ghost" type="button">选择目录</button></header>
+    <div class="subnav" id="subnav"></div>    <section class="panel">      <div class="panel-head">        <h2 id="title">—</h2>        <p id="desc">—</p>      </div>      <div class="params" id="params"></div>      <div class="actions">        <button id="run" class="btn primary">开始</button>        <button id="stop" class="btn ghost" disabled>停止</button>        <span id="status" class="status">就绪</span>      </div>    </section>    <section class="assetbox" id="assetbox" hidden>      <div class="asset-head">        <span>资产路径</span>        <b id="assetCount">—</b>        <input id="assetSearch" class="mini-inp asset-search" spellcheck="false" placeholder="搜索">        <button id="assetRefresh" class="mini" type="button">刷新列表</button>        <button id="assetZoom" class="mini" type="button" title="把资产列表放大到整窗">放大</button>      </div>      <div class="asset-list" id="assetList"><div class="asset-empty">在上方填写或选择「资产路径」（解包后的 Content 目录）。</div></div>    </section>    <section class="assetbox" id="locresbox" hidden>      <div class="asset-head lh-head">
+        <div class="lh-row">
+          
+          <input id="locresPath" class="mini-inp" data-pick="locres" spellcheck="false" placeholder="选择一个 .locres 文件（可直接拖进来）">
+          <button id="locresPick" class="mini" type="button">选择 .locres</button>
+          <input id="locresOut" class="mini-inp lt-out" spellcheck="false" placeholder="输出路径（留空 = 写回原文件）">
+          <button id="locresOutPick" class="mini" type="button" title="另存到别的路径（原文件不动）">另存为</button>
+        </div>
+        <div class="lh-row">
+          <span>LOCRES</span><b id="locresCount">—</b>
+          <input id="locresSearch" class="mini-inp asset-search" spellcheck="false" placeholder="搜索">
+          <button id="locresSave" class="mini" type="button" disabled title="把改过的译文直接写回这个 .locres（原文件自动备份到 cache\backup）">写回文件</button>
+          <button id="locresZoom" class="mini" type="button" title="把 LOCRES 表格放大到整窗">放大</button>
+        </div>
+      </div>
+      <div class="asset-list" id="locresList"><div class="asset-empty">选择一个 .locres 文件，选中或拖进来就会自动解析。</div></div>    </section>
+    <section class="assetbox tm-box" id="textmapbox" hidden>
+      <style>
+        #textmapbox:not([data-tm-view="textmap"]) > .tw-local,
+        #textmapbox[data-tm-view="textmap"] > :not(.tw-local) {display:none!important}
+        #textmapbox .tw-line {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+        #textmapbox .tw-index {flex:1 1 150px;min-width:100px;max-width:340px}
+        #textmapbox .tw-left {display:flex;flex-direction:column;min-height:0}
+        #textmapbox .tw-list {position:relative;flex:1 1 0;min-height:72px;overflow:auto;height:auto}
+        #textmapbox .tw-pager {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px;font-size:12px;flex:none}
+        #textmapbox .tw-jump {display:flex;align-items:center;gap:4px;margin-left:6px;white-space:nowrap}
+        #textmapbox .tw-jump-inp {width:52px;height:26px;min-height:0;padding:0 6px;text-align:center;font-size:12px}
+        /* ROUND 776: 设置「关闭」→ X 图标按钮 */
+        html body .menu-top .menu-acts .icon-x {width:28px;height:28px;min-width:28px;padding:0;display:inline-grid;place-items:center;line-height:1;border-radius:8px;box-sizing:border-box;background:transparent !important;border-color:transparent !important;color:var(--dim,#8b919b)}
+        html body .menu-top .menu-acts .icon-x svg {width:12px;height:12px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+        html body .menu-top .menu-acts .icon-x:hover {background:transparent !important;border-color:transparent !important;color:var(--fg,#14161a)}
+html body .intro-head .icon-x {width:28px;height:28px;min-width:28px;padding:0;display:inline-grid;place-items:center;line-height:1;border-radius:8px;box-sizing:border-box;background:transparent !important;border-color:transparent !important;color:var(--dim,#8b919b)}
+        html body .intro-head .icon-x svg {width:12px;height:12px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+        html body .intro-head .icon-x:hover {background:transparent !important;border-color:transparent !important;color:var(--fg,#14161a)}
+        /* ROUND 776: 上一页/下一页 → 简约箭头 */
+        #textmapbox .tw-pager .tw-arrow {width:26px;height:26px;min-width:26px;padding:0;display:inline-grid;place-items:center;border-color:transparent;background:transparent;border-radius:8px;line-height:1;color:inherit}
+        #textmapbox .tw-pager .tw-arrow:hover:not(:disabled) {background:rgba(127,127,127,.16);border-color:transparent;color:inherit}
+        #textmapbox .tw-pager .tw-arrow:disabled {opacity:.28;background:transparent;border-color:transparent}
+        #textmapbox .tw-pager .tw-arrow svg {width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        #textmapbox .tw-row {display:flex;align-items:center;gap:8px;min-width:0;min-height:34px;padding:0 10px;box-sizing:border-box;cursor:pointer}
+        #textmapbox .tw-row > .inp-wrap,
+        #textmapbox .tw-row input[type="checkbox"] {flex:0 0 15px!important;width:15px!important;min-width:15px!important;height:15px!important;min-height:0!important;margin:0!important;padding:0!important}
+        #textmapbox .tw-row > button {flex:1 1 0;width:auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+        #textmapbox .tw-row:hover {background:rgba(127,127,127,.09)}
+        #textmapbox .tw-row[aria-current="true"],#tlKinds button[aria-pressed="true"] {background:color-mix(in srgb,var(--tm-accent,#6498ec) 17%,transparent);box-shadow:inset 3px 0 var(--tm-accent,#6498ec)}
+        #textmapbox .tw-row button {display:flex;align-items:center;gap:8px;min-width:0;flex:1;width:100%;padding:6px 0;color:inherit;font:inherit;text-align:left;border:0;background:transparent;cursor:pointer}
+        #textmapbox .tw-caption,#tlMeta {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;flex:1}
+        #textmapbox .tw-tag {font-size:11px;white-space:nowrap;padding:2px 6px;border-radius:4px;background:rgba(127,127,127,.13)}
+        #textmapbox .tw-tag[data-kind=A] {background:rgba(51,168,134,.19)}
+        #textmapbox .tw-tag[data-kind=B] {background:rgba(223,155,42,.18)}
+        #textmapbox .tw-data {display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px 8px;margin:12px 4px}
+        #textmapbox .tw-data dt {opacity:.72}
+        #textmapbox .tw-data dd {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+        #textmapbox .tw-section {padding:8px 10px;font-weight:600;font-size:12px;background:rgba(127,127,127,.08)}
+        #textmapbox .tw-empty {padding:16px;line-height:1.7;opacity:.75}
+        #textmapbox .tw-local .tm-fields {grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+        #textmapbox .tm-pool {padding:8px 12px;border-bottom:1px solid rgba(127,127,127,.14)}
+        #textmapbox .tm-pool-list {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+        #textmapbox .tw-index-item {display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid rgba(127,127,127,.25);border-radius:7px;padding:3px 4px 3px 9px;font-size:12px;cursor:pointer;background:transparent}
+        #textmapbox .tw-index-item:hover {background:rgba(127,127,127,.09)}
+        #textmapbox .tw-index-item[aria-current="true"] {border-color:var(--tm-accent,#6498ec);box-shadow:inset 0 0 0 1px var(--tm-accent,#6498ec)}
+        #textmapbox .tw-index-item .tw-index-name {font-weight:600}
+        #textmapbox .tw-index-item .tw-index-meta {opacity:.68;white-space:nowrap}
+        #textmapbox .tw-index-item .mini {padding:2px 7px;font-size:11px;min-height:0}
+        #tlActs,#tlKinds {flex-wrap:wrap}
+        #tlKinds {display:inline-flex;gap:4px;align-items:center}
+      
+        .params .loc-tabs{flex:1 0 100%;margin-top:0}
+        #textmapbox .tm-uagrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-width:0}
+        #textmapbox .tm-uagrow > .tm-field{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;min-width:0}
+        #textmapbox .tm-uagrow > .tm-field > span:first-child{white-space:nowrap}
+        #textmapbox .tm-uagrow > .tm-field > .sel-btn{justify-self:start;max-width:160px}
+        #textmapbox .tm-uagrow .tm-field:has(#tlQuickMap) > .sel-btn{max-width:240px}
+        #textmapbox .tm-uagrow #tlUagVer{width:auto;min-width:96px}
+        #textmapbox .tm-field:has(#tlUagMap){grid-template-columns:auto minmax(0,1fr) auto}
+        #textmapbox .tm-field:has(#tlUagMap) > span:first-child{white-space:nowrap}
+</style>
+      <div class="tm-head2 tw-local">
+        <div class="tm-hrow tw-line">
+          <div class="tm-title"><span>本地文本定位</span><b id="tlCount">0 条</b></div>
+          <button type="button" class="mini" id="tlRefresh">刷新</button>
+        </div>
+        <div class="tm-fields" id="tlFields">
+          <label class="tm-field"><span>搜索文本</span>
+            <input class="mini-inp" id="tlSearch" spellcheck="false" placeholder="筛选本地文本，按回车离线查找">
+            <button type="button" class="mini" id="tlFind">搜索</button>
+          </label>
+          <label class="tm-field" id="tlUagMapField"><span>Mapping（.usmap）</span>
+            <input class="mini-inp" id="tlUagMap" spellcheck="false" readonly placeholder="（未设置 .usmap）">
+            <button type="button" class="mini" id="tlUagMapPick">选择</button>
+          </label>
+          <div class="tm-uagrow" id="tlUagRow">
+            <label class="tm-field"><span>游戏语言</span>
+              <select class="mini-inp" id="tlLanguage"></select>
+            </label>
+            <label class="tm-field"><span>快速换 mapping</span>
+              <select class="mini-inp" id="tlQuickMap" aria-label="快速换 mapping"></select>
+            </label>
+            <label class="tm-field"><span>UE 版本</span>
+              <select class="mini-inp" id="tlUagVer" aria-label="UE 版本"></select>
+            </label>
+          </div>
+        </div>
+        <div class="tm-acts" id="tlActs"><span class="tm-hint" id="tlMeta"></span></div>
+      </div>
+      <div class="tm-pool tw-local">
+        <div class="tm-hrow tw-line">
+          <span class="tm-hint" id="tlPoolPath" title="">索引存放：—</span>
+          <button type="button" class="mini" id="tlPoolOpen">打开存放目录</button>
+        </div>
+        <div class="tm-pool-list" id="tlPoolList"></div>
+      </div>
+      <div class="tm-tools tw-local">
+        <label class="tm-chk"><input id="tlAll" type="checkbox"><span>本页全选</span></label>
+        <span class="tm-dim" id="tlSel"></span>
+        <span class="tm-kinds" id="tlKinds" role="group" aria-label="文本分类"><button type="button" class="tm-btn" data-kind="" aria-pressed="true">全部</button><button type="button" class="tm-btn" data-kind="A" aria-pressed="false">带 Key</button><button type="button" class="tm-btn" data-kind="B" aria-pressed="false">不带 Key</button></span>
+        <span class="sp"></span>
+        <button type="button" id="tlCopy" class="tm-btn">复制文本</button>
+        <button type="button" id="tlTsv" class="tm-btn">复制 TSV</button>
+        <button type="button" id="tlCsv" class="tm-btn">导出所选 CSV</button>
+        <button type="button" id="tlExportAll" class="tm-btn">导出整表 CSV</button>
+      </div>
+      <div class="tm-body tw-local">
+        <div class="tm-left tw-left">
+          <div class="tm-list tw-list" id="tlList" aria-label="本地文本列表"></div>
+          <div class="tw-pager"><button class="mini tw-arrow" id="tlPrev" type="button" title="上一页" aria-label="上一页"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.4 2.4L3.8 6l3.6 3.6"/></svg></button>
+            <span id="tlPage"></span><button class="mini tw-arrow" id="tlNext" type="button" title="下一页" aria-label="下一页"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.6 2.4L8.2 6l-3.6 3.6"/></svg></button>
+            <span class="tw-jump"><span>跳至</span><input class="mini-inp tw-jump-inp" id="tlJump" type="text" inputmode="numeric" autocomplete="off" aria-label="跳转页码"><span>页</span><button class="mini" id="tlJumpGo" type="button">跳转</button></span></div>
+        </div>
+        <div class="tm-right"><div id="tlDetail" class="tm-detail"><div class="tm-empty">选择左侧文本查看本地来源。</div></div></div>
+      </div>
+      <div class="tm-status tw-local" id="tlStatus" role="status">就绪</div>
+      <div class="tm-head2">
+        <div class="tm-hrow">
+          <div class="tm-title"><span>进程文本定位</span><b id="tmCount">0 条</b></div>
+        </div>
+        <div class="tm-fields">
+          <div class="tm-field tm-field-proc">
+            <label for="tmProc">进程</label>
+            <div class="tm-inline">
+              <select id="tmProc" class="mini-inp tm-proc" aria-describedby="tmProcHint"><option value="">选择游戏进程</option></select>
+              <button id="tmProcRefresh" class="mini tm-btn" type="button">刷新进程</button>
+              <span id="tmProcHint" class="tm-hint">选游戏进程（Shipping.exe）</span>
+            </div>
+          </div>
+          <label class="tm-field">
+            <span>搜索文本</span>
+            <input id="tmSearch" class="mini-inp" spellcheck="false" placeholder="输入任意语言的原文，回车反查来源">
+            <button id="tmSearchBtn" class="mini" type="button">搜索</button>
+          </label>
+          <label class="tm-field">
+            <span>索引来源</span>
+            <input id="tmIdxDir" class="mini-inp" spellcheck="false" placeholder="粘贴 .pak 文件路径，或选择 Paks、Content、Exports 目录">
+            <button id="tmPickRoot" class="mini" type="button">选目录</button>
+          </label>
+          <div class="tm-field">
+            <span><label for="tmPakAes">AES Key</label></span>
+            <input type="password" id="tmPakAes" class="mini-inp" autocomplete="off" spellcheck="false"
+                   placeholder="仅加密 PAK 需要，输入 64 位十六进制。本次使用，不保存">
+            <button id="tmPakForget" class="mini" type="button">清空密钥</button>
+          </div>
+          <div class="tm-field tm-field-proc">
+            <label for="tmLanguage">游戏语言</label>
+            <div class="tm-inline">
+              <select id="tmLanguage" class="mini-inp tm-proc" aria-describedby="tmOcrHint">
+                <option value="auto">自动（全部语言）</option>
+                <option value="en">英语 · English</option>
+                <option value="zh-Hans">简体中文</option>
+                <option value="zh-Hant">繁体中文</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="ru">Русский</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="pt">Português</option>
+                <option value="it">Italiano</option>
+              </select>
+              <span id="tmOcrHint" class="tm-hint">锁定语种：内存只留该语言文本，画面用对应 OCR 语言包。</span>
+            </div>
+          </div>
+        </div>
+        <div class="tm-acts">
+          <button id="tmSearchGo" class="mini primary" type="button">离线查</button>
+          <button id="tmGrabMem" class="mini primary" type="button">查代码文本</button>
+          <button id="tmGrab" class="mini" type="button">抓当前画面</button>
+          <button id="tmIndex" class="mini" type="button" title="按顶部来源新建索引，同名时自动编号，保留已有索引">新建索引</button>
+          <button id="tmManual" class="mini" type="button">手动溯源</button>
+          <span class="tm-hint">读取进程内存不用切回游戏；画面识别需游戏窗口可见</span>
+        </div>
+      </div>
+      <div class="tm-tools">
+        <label class="tm-chk"><input type="checkbox" id="tmAll"><span>全选</span></label>
+        <span id="tmSel" class="tm-dim">选中 0</span>
+        <span class="sp"></span>
+        <button id="tmCopyText" class="tm-btn" type="button">复制文本</button>
+        <button id="tmCopyTsv" class="tm-btn" type="button">复制 TSV</button>
+        <button id="tmExport" class="tm-btn" type="button">导出 CSV</button>
+      </div>
+      <div class="tm-body">
+        <div class="tm-left"><div class="tm-list" id="tmList"></div></div>
+        <div class="tm-right"><div class="tm-detail" id="tmDetail"><div class="tm-empty">选择左侧文字，查看地址、模块偏移和资产来源</div></div></div>
+      </div>
+      <div class="tm-status" id="tmStatus" role="status">就绪</div>
+    </section>
+    <section class="console-wrap" id="consolebox">      <div class="console-head">        <span>输出</span>        <div class="cbtns">          <button id="clear" class="mini">清空</button>          <button id="logZoom" class="mini" type="button" title="把输出面板放大到整窗">放大</button><button id="logExport" class="mini" type="button" title="把完整输出导出为 .txt">导出</button>        </div>      </div>      <pre id="log" class="log"></pre>
+        <button id="logJump" class="mini log-jump" type="button" hidden>回到底部</button>    </section>      <div class="keybar"><button id="keyPill" class="key-pill" title="展开 AES KEY">AES KEY</button>      <section class="keys collapsed">        <div class="keys-side"><span class="ks-label">AES<br>KEY</span></div>        <div class="keys-body">          <div class="keys-head">            <button id="keyRefresh" class="mini key-refresh" type="button" title="重新读取 AESKEY 文件">刷新</button>            <span class="keys-right"><span id="keycount">0</span><button id="keyToggle" class="mini">收起</button></span>          </div>          <div id="keylist" class="keylist"></div>        </div>      </section>    </div>  </main></div></div><!-- 简介抽屉：从窗口右边滑出 --><div id="iscrim" class="iscrim"></div><aside id="intro" class="intro">  <div class="intro-head">    <div>      <h3 id="introTitle">—</h3>      <p id="introSub" class="dim"></p>    </div>    <button id="iclose" class="mini icon-x" type="button" title="关闭" aria-label="关闭"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4"/></svg></button>  </div>  <div id="introBody" class="intro-body"></div></aside><!-- 齿轮菜单：左侧栏目 + 右侧面板 --><div id="menu" class="menu-mask">  <div class="menu-box">    <nav id="menuNav" class="menu-nav">      <button data-pane="theme" class="on"><span>个性化</span></button>      <button data-pane="settings"><span>设置</span></button>      <button data-pane="version"><span>版本</span></button>      <button data-pane="about"><span>关于</span></button>      <div class="menu-foot"><span id="ver">V1.5.0</span></div>    </nav>    <div class="menu-body">      <div class="menu-top">        <h3 id="menuTitle">菜单</h3>        <div class="menu-acts"><button id="msave" class="mini primary" style="display:none">保存</button><button id="mclose" class="mini icon-x" type="button" title="关闭" aria-label="关闭"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4"/></svg></button></div>      </div>      <div id="pane_theme" class="pane">        <div class="theme-row">界面主题</div>        <div class="theme-opts">          <div class="theme-opt" data-theme="dark">黑</div>          <div class="theme-opt on" data-theme="light">白</div>
+          <div class="theme-opt" data-theme="pink">粉</div>                  </div>        <p class="hint">点一下立刻生效，写进 exe 同目录的 settings.json，下次打开还是这套。</p>        <div class="theme-row" style="margin-top:4px">界面语言</div>        <div class="theme-opts">          <div class="theme-opt on" data-lang="zh">简体中文</div>          <div class="theme-opt" data-lang="en">English</div>        </div>        <p class="hint">切换语言后，工具面板的说明文字同样跟随变化。</p>      </div>      <div id="pane_settings" class="pane" style="display:none">        <label class="mf">          <span>工具箱路径</span>          <input id="s_root" spellcheck="false" readonly>        </label>        <p class="hint">工具箱根目录。全部内置工具与运行依赖位于其下的 <code>tools\</code> 子目录，后续通过仓库安装的工具同样安装至此。</p>        <div class="perf-title">性能</div>        <div class="perf-rows">          <div class="perf-row"><span>关闭动画</span><button type="button" class="sw" id="perf_noanim" role="switch" aria-checked="false"><i></i></button></div>          <div class="perf-row"><span>使用 GPU 加速</span><button type="button" class="sw" id="perf_gpu" role="switch" aria-checked="true"><i></i></button></div><div class="perf-row"><span>垂直同步</span><button type="button" class="sw" id="perf_vsync" role="switch" aria-checked="true"><i></i></button></div><div class="perf-row"><span>帧率上限</span><div class="row-inline fps-line"><input id="perf_fps" class="fps-range" type="range" min="30" max="200" step="5" value="60"><span class="fps-val" id="perf_fps_val">60 帧</span></div></div>        </div>        <p class="hint">关闭后立即停用全部过渡与折叠动画，不影响功能执行。垂直同步优先：开着按显示器刷新率（帧率上限自动失效）；关掉后按帧率上限 30–200，设到 45 以下会一并关掉模糊与滚动渐隐带以省 GPU。</p>        <label class="mf">          <span>默认输出目录</span>
+          <div class="row-inline">
+            <input id="s_outdir" spellcheck="false" placeholder="留空 = 工具箱目录下的 output">
+            <button id="s_outdir_pick" class="btn ghost" type="button">选择文件夹</button>
+          </div>        </label>        <p class="hint">输出型任务的输出路径留空时，默认写入该目录。</p>        <label class="mf">          <span>Mappings 文件夹</span>          <div class="row-inline">            <input id="s_mapdir" spellcheck="false" placeholder="放一堆 .usmap 的目录，例如 D:\Mappings">            <button id="s_mapdir_pick" class="btn ghost" type="button">选择文件夹</button>          </div>        </label>        <p class="hint">UAssetGUI 与 FModel 面板的映射下拉列表将从该目录（含子目录，最多 3 层）检索 .usmap 文件。</p>        <label class="mf">
+          <span>AES KEY 抽屉存放目录</span>
+          <div class="row-inline">
+            <input id="s_aesdir" spellcheck="false" placeholder="留空 = 工具箱目录下的 AESKEY.txt">
+            <button id="s_aesdir_pick" class="btn ghost" type="button">选择文件夹</button>
+          </div>
+        </label>
+        <p class="hint">AES KEY 抽屉里的密钥就存在这个目录下的 <code>AESKEY.txt</code>；换目录后读写新位置的同一个文件名。</p>
+        <div class="set-fold" id="hkFold">          <button type="button" class="set-fold-head" id="hkFoldHead" aria-expanded="false">            <span>快捷键</span><i class="fold-caret">▸</i>          </button>          <div class="set-fold-body" id="hkFoldBody" hidden>            <div class="hk-row"><span>工具轮盘（长按）</span><input class="hk-in" data-act="mod" readonly value="Tab"></div>
+            <div class="hk-row"><span>返回主页（双击）</span><input class="hk-in" data-act="home" readonly value="Tab"></div>            <div class="hk-row"><span>子功能轮盘（长按）</span><input class="hk-in" data-act="task" readonly value="~"></div>            <div class="hk-row"><span>开始 / 长按停止</span><input class="hk-in" data-act="run" readonly value="Space"></div>            <p class="hint">点一下输入框，然后按下你要用的键即可（Esc 取消）。停止＝按住同一个键 3 秒，进度条在按住 1 秒后出现。</p>            <div class="menu-actions"><button type="button" class="btn ghost" id="hkReset">恢复默认</button></div>          </div>        </div>        <div class="menu-actions">          <button id="s_open" class="btn ghost">打开工具箱目录</button>          <button id="s_clearFiles" class="btn ghost" title="删掉 cache 里的临时文件与备份（不影响你的路径记录）">清理缓存文件</button><button id="s_clearSettings" class="btn ghost" title="清掉路径历史、参数历史、开关状态（不动主题和语言）">清理缓存设置</button>        </div>      </div>      
+      <div id="pane_version" class="pane" style="display:none">        <div class="ver-hero"><b id="verBig">V1.5.0</b><span>当前版本</span></div>        <p class="hint">版本号取自 catalog.json 的 app.version；后续更新以 GitHub 仓库的 Release 为准。</p>        <label class="mf">          <span>GitHub 仓库</span>          <input id="s_ghrepo" spellcheck="false" placeholder="https://github.com/woqispace/TI-ToolBox">        </label>        <p class="hint">默认指向官方仓库，留空也用它；检查更新与下载新版本都走这里。支持 owner/repo 或完整地址。</p>        <label class="mf">          <span>GitHub Token（可选）</span>          <input id="s_ghtoken" spellcheck="false" placeholder="ghp_… 仅用于提高接口配额 / 访问私有仓库">        </label>        <p class="hint">留空则使用匿名请求（每小时 60 次）；填写后配额提升至 5000 次并支持私有仓库。</p>        <div class="menu-actions">          <button id="s_ghsave" class="btn ghost">保存仓库</button>          <button id="s_ghcheck" class="btn ghost">检查更新</button>        </div>        <p class="hint" id="ghStatus"></p>      </div>      <div id="pane_about" class="pane" style="display:none">
+        <p class="idesc">TI 工具箱 · UE4/UE5 工具集</p>
+        <p class="hint">一个把 UE4/UE5 资源处理与汉化流程收进单窗口的桌面工具箱：找 pak 密钥、解包、文本定位、AI 文本翻译、locres / 蓝图文本汉化、重打包、绕签名，一条链路做完。单文件绿色程序，双击即用。</p>
+        <h4 class="about-h">功能</h4>
+        <p class="about-tags"><span>AES Key 提取</span><span>PAK / IoStore 解包打包</span><span>文本定位</span><span>AI 文本翻译</span><span>KissE 蓝图文本汉化</span><span>locres 汉化</span><span>字体替换</span><span>绕签名</span></p>
+        <h4 class="about-h">包含的工具</h4>
+        <ul class="hint about-list">
+          <li>资产：UAssetGUI 浏览 / 导出 .uasset 与属性树、JSON ⇄ uasset 转换、KissE 抽取与回写蓝图文本；列出资产路径内的 UE 资产与 .locres 查看。</li>
+          <li>AES 提取：EXE / 代码 / 内存 / 文本 / DPAPI 五路挖 pak 密钥，命中后用 PAK 索引 SHA-1 校验。</li>
+          <li>文本：文本locres（导出 / 导入 / 生成 / PAK locres 检查）、字体转 ufont、本地文本定位（目录或 PAK 建索引、离线查、精准定位、一键跳转 UAssetGUI）、进程文本定位（内存抓取 + 画面 OCR）、AI 文本翻译（单串 / 批量 / 翻译对照库 / 提示词）。</li>
+          <li>绕签名：生成代理 DLL，给引擎追加 -fileopenlog 等启动参数，让未签名 pak 可被加载；可一键卸载。</li>
+          <li>PAK：普通 pak 用 repak、IoStore（.utoc / .ucas）用 retoc，解包 / 打包两条通道。</li>
+          <li>FMODEL：启动 FModel 浏览 PAK / IoStore 容器，导出模型、贴图与数据表；支持快速换 mapping 与 UE 版本。</li>
+          <li>DUMP：启动 jmap_dumper，注入后采集 UE 反射信息，生成 .jmap / .usmap 映射。</li>
+          <li>工作流：UTOC 汉化流与普通 PAK 汉化流两条流水线，把解包、译表、合包、字体、部署串起来。</li>
+        </ul>
+        <h4 class="about-h">使用</h4>
+        <ul class="hint about-list">
+          <li>本地化流程：文本抽取 → 翻译 → locres 重建 / KissE 回写 → 补丁 pak 打包 → 未签名包加载验证</li>
+          <li>Mod 制作：资源解包核查、贴图与文本替换、重新打包与加载验证</li>
+        </ul>
+        <h4 class="about-h">工具开发者</h4>
+        <ul class="hint about-list">
+          <li>感谢以下开源工具的开发者与所有贡献者（附原项目 GitHub 链接）：</li>
+          <li><a href="https://github.com/4sval/FModel" target="_blank" rel="noreferrer">FModel</a> — 4sval — PAK / IoStore 资源浏览与导出</li>
+          <li><a href="https://github.com/atenfyr/UAssetGUI" target="_blank" rel="noreferrer">UAssetGUI</a> · <a href="https://github.com/atenfyr/UAssetAPI" target="_blank" rel="noreferrer">UAssetAPI</a> — atenfyr — uasset 查看 / 编辑与读写库</li>
+          <li><a href="https://github.com/trumank/repak" target="_blank" rel="noreferrer">repak</a> · <a href="https://github.com/trumank/retoc" target="_blank" rel="noreferrer">retoc</a> — trumank — 普通 PAK 与 IoStore 的解包 / 打包</li>
+          <li><a href="https://github.com/akintos/UnrealLocres" target="_blank" rel="noreferrer">UnrealLocres</a> — akintos — locres 与 CSV 互转</li>
+          <li><a href="https://github.com/trumank/jmap" target="_blank" rel="noreferrer">jmap / jmap_dumper</a> — trumank — .jmap / .usmap 反射映射</li>
+          <li><a href="https://github.com/Encryqed/Dumper-7" target="_blank" rel="noreferrer">Dumper-7</a> — Encryqed — UE 反射信息采集</li>
+          <li><a href="https://github.com/SolicenTEAM/KismetEditor" target="_blank" rel="noreferrer">KissE / KismetEditor</a> — SolicenTEAM — 蓝图字节码文本抽取与回写</li>
+          <li><a href="https://github.com/GHFear/AESDumpster" target="_blank" rel="noreferrer">AESDumpster</a> — GHFear — AES 密钥扫描</li>
+          <li>UnrealPak（Epic Games，Unreal Engine 自带）等引擎工具；工具箱内的 LocCheck、LocUnion、LocMerge、STFinder、UEKeyHunter、raosig 等脚本由本工具箱自行开发。</li>
+          <li>本工具仅提供调用与整合能力，不包含也不主张任何第三方工具的所有权；版权与许可归各自原作者所有，使用前请阅读对应项目的许可条款。</li>
+        </ul>
+        <h4 class="about-h">免责声明</h4>
+        <ul class="hint about-list">
+          <li>本工具仅用于个人学习与研究，面向本人持有合法授权的游戏或工程文件。</li>
+          <li>使用本工具修改、打包、注入或以其他方式处理文件所产生的全部后果，由使用者自行承担。</li>
+          <li>请勿将本工具用于商业分发、破解传播或任何侵犯他人著作权、违反当地法律法规的行为。</li>
+          <li>程序按「现状」提供，不对功能完整性、数据安全或由此导致的存档损坏、封号等损失作任何担保。</li>
+          <li>使用即表示已阅读并同意上述条款；如不同意，请立即停止使用并删除本程序。</li>
+        </ul>
+      </div>    </div>  </div></div><script src="i18n.js?v=12"></script><script src="i18n.catalog.js?v=5"></script><script src="i18n.extra.js?v=19"></script><script src="i18n.v150.js?v=6"></script><script src="i18n.runtime.js?v=2"></script>
+<link rel="stylesheet" href="task-progress.css?v=4">
+<script src="task-progress.js?v=4"></script>
+<script src="app.js?v=340"></script><script src="text-hanhua.js?v=10"></script><script src="hotkeys.js?v=14"></script>  <div class="rz rz-n" data-edge="n"></div><div class="rz rz-s" data-edge="s"></div><div class="rz rz-e" data-edge="e"></div><div class="rz rz-w" data-edge="w"></div><div class="rz rz-ne" data-edge="ne"></div><div class="rz rz-nw" data-edge="nw"></div><div class="rz rz-se" data-edge="se"></div><div class="rz rz-sw" data-edge="sw"></div><script id="scrollbar-autohide">/* 自绘 overlay 滚动条：滚动才淡入(.28s)、停止 900ms 淡出；可拖动、轨道可点、滚轮可滚
+   ROUND 209: 恢复渐隐动画；可见期间用 rAF 每帧跟随容器，不会再跑出框外 */
+(function () {
+  var SEL = '.main, #nav, .asset-list, .log, .pane, .sel-list, .keylist, .intro-body';
+  var W = 8, IDLE = 900;
+  var recs = [];
+  var drag = null;
+  var rafOn = false;
+
+  function find(el) {
+    while (el && el.nodeType === 1 && el !== document.body) {
+      if (el.matches && el.matches(SEL)) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function ensure(el) {
+    for (var i = 0; i < recs.length; i++) if (recs[i].el === el) return recs[i];
+    var box = document.createElement('div');
+    box.className = 'sb';
+    var th = document.createElement('div');
+    th.className = 'sb-thumb';
+    box.appendChild(th);
+    document.body.appendChild(box);
+    var rec = { el: el, box: box, thumb: th, timer: 0, hidden: true };
+    recs.push(rec);
+    box.addEventListener('mouseenter', function () {
+      clearTimeout(rec.timer);
+      paint(rec);
+      if (!rec.hidden) { box.classList.add('on'); tick(); }
+    });
+    box.addEventListener('mouseleave', function () {
+      clearTimeout(rec.timer);
+      rec.timer = setTimeout(function () {
+        if (!box.classList.contains('dragging')) box.classList.remove('on');
+      }, 260);
+    });
+    bindDrag(rec);
+    return rec;
+  }
+
+  function metrics(rec) {
+    var el = rec.el;
+    var sh = el.scrollHeight, ch = el.clientHeight;
+    var h = Math.max(26, Math.round(ch * ch / Math.max(1, sh)));
+    return { sh: sh, ch: ch, h: h, max: Math.max(1, sh - ch) };
+  }
+
+  function paint(rec) {
+    var el = rec.el, r = el.getBoundingClientRect(), m = metrics(rec);
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var top = r.top, bot = r.bottom;
+    if (m.sh <= m.ch + 2 || r.height < 40 || r.width < 40 || bot < 8 || top > vh - 8) {
+      rec.hidden = true;
+      rec.box.classList.remove('on');
+      return false;
+    }
+    /* 只在容器可见区间内画条 */
+    var visTop = Math.max(top, 0), visBot = Math.min(bot, vh);
+    var visH = visBot - visTop;
+    if (visH < 24) { rec.hidden = true; rec.box.classList.remove('on'); return false; }
+    var h = Math.min(m.h, visH);
+    var trackTop = visTop + Math.round(((r.height - m.h) * (el.scrollTop / m.max)) * (visH / Math.max(1, r.height)));
+    var y = Math.max(visTop + 2, Math.min(trackTop, visBot - h - 2));
+    var x = r.right - W - 4;
+    x = Math.max(4, Math.min(x, vw - W - 4));
+    rec.hidden = false;
+    rec.box.style.left = Math.round(x) + 'px';
+    rec.box.style.top = Math.round(y) + 'px';
+    rec.box.style.width = W + 'px';
+    rec.box.style.height = Math.round(h) + 'px';
+    return true;
+  }
+
+  /* 可见期间每帧跟随（页面滚动 / 布局变化都不会让条停在旧位置） */
+  function tick() {
+    if (rafOn) return;
+    rafOn = true;
+    (function loop() {
+      var any = false;
+      for (var i = 0; i < recs.length; i++) {
+        var rec = recs[i];
+        if (!rec.box.classList.contains('on') && !rec.box.classList.contains('dragging')) continue;
+        any = true;
+        if (!paint(rec)) rec.box.classList.remove('on');
+      }
+      if (!any) { rafOn = false; return; }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  function show(rec) {
+    if (!paint(rec)) return;
+    rec.box.classList.add('on');
+    clearTimeout(rec.timer);
+    rec.timer = setTimeout(function () {
+      if (!rec.box.classList.contains('dragging')) rec.box.classList.remove('on');
+    }, IDLE);
+    tick();
+  }
+
+  function bindDrag(rec) {
+    rec.thumb.addEventListener('mousedown', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var m = metrics(rec);
+      drag = { rec: rec, y0: ev.clientY, top0: rec.el.scrollTop, m: m };
+      rec.box.classList.add('dragging');
+      document.body.classList.add('sb-dragging');
+      clearTimeout(rec.timer);
+    });
+    rec.box.addEventListener('mousedown', function (ev) {
+      if (ev.target === rec.thumb) return;
+      ev.preventDefault();
+      var m = metrics(rec);
+      var pr = rec.box.getBoundingClientRect();
+      var up = ev.clientY < pr.top;
+      rec.el.scrollTop = Math.max(0, Math.min(m.max, rec.el.scrollTop + (up ? -1 : 1) * m.ch * 0.9));
+      show(rec);
+    });
+    rec.box.addEventListener('wheel', function (ev) {
+      var m = metrics(rec);
+      rec.el.scrollTop = Math.max(0, Math.min(m.max, rec.el.scrollTop + (ev.deltaY || 0)));
+      ev.preventDefault();
+      show(rec);
+    }, { passive: false });
+  }
+
+  document.addEventListener('mousemove', function (ev) {
+    if (!drag) return;
+    var m = metrics(drag.rec);
+    var track = Math.max(1, m.ch - m.h);
+    var delta = (ev.clientY - drag.y0) * (m.max / track);
+    drag.rec.el.scrollTop = Math.max(0, Math.min(m.max, drag.top0 + delta));
+    paint(drag.rec);
+  });
+  document.addEventListener('mouseup', function () {
+    if (!drag) return;
+    drag.rec.box.classList.remove('dragging');
+    document.body.classList.remove('sb-dragging');
+    show(drag.rec);
+    drag = null;
+  });
+
+  function hit(ev) {
+    var el = find(ev.target);
+    if (!el) return;
+    show(ensure(el));
+  }
+  document.addEventListener('scroll', hit, true);
+  document.addEventListener('wheel', hit, { capture: true, passive: true });
+  document.addEventListener('touchmove', hit, { capture: true, passive: true });
+  window.addEventListener('resize', function () {
+    for (var i = 0; i < recs.length; i++) if (recs[i].box.classList.contains('on')) paint(recs[i]);
+  });
+})();</script><!-- ROUND 46: 更新下载完成后的重启询问 --><div class="upd-mask" id="updModal" hidden>  <div class="upd-box" role="dialog" aria-modal="true" aria-labelledby="updTitle">    <h3 id="updTitle">新版本已下载</h3>    <p id="updText" class="upd-text">是否马上重启以启动新版本？</p>    <div class="upd-acts">      <button id="updLater" class="btn ghost">稍后</button>      <button id="updNow" class="btn">马上重启</button>    </div>  </div></div></body></html></div>      

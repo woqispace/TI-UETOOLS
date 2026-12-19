@@ -1,0 +1,50 @@
+/* Progress above the action row and inside the local text workspace. */
+/* ROUND 803: 进度条跟随主题色（--tm-accent 只在 #textmapbox 里定义，面板里的进度条拿不到 → 之前是 currentColor 黑） */
+:root { --ti-ink: #f2f3f5; }
+html[data-theme="light"] { --ti-ink: #111318; }
+html[data-theme="pink"] { --ti-ink: #ba275d; }
+.tp-progress {
+  --tp-ink: var(--tm-accent, var(--ti-ink, currentColor));
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 0 8px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+#tiHanhua > .tp-progress {
+  height:auto;
+  min-height:0;
+  align-self:stretch;
+  grid-column:1/-1;
+  margin:0;
+  padding:8px 0 4px;
+}
+.tp-progress[hidden] {display:none!important}
+#textmapbox > .tp-progress {padding:10px 14px; grid-column:1/-1}
+.tp-progress-head {display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.tp-progress-name {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-progress-track {
+  position:relative; height:6px;overflow:hidden;border-radius:6px;
+  background:var(--tm-fill, color-mix(in srgb,var(--tp-ink) 16%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tp-ink) 10%,transparent)
+}
+.tp-progress-fill {height:100%;border-radius:inherit;background:var(--tp-ink);transition:width .18s ease-out}
+.tp-progress-meta {opacity:.85;overflow-wrap:anywhere}
+.tp-progress[data-state="done"] {--tp-ink:#259c69}
+.tp-progress[data-state="error"] {--tp-ink:#d94d56}
+.tp-progress[data-state="error"] .tp-progress-track {background:color-mix(in srgb,#d94d56 20%,transparent)}
+.tp-progress[data-state="error"] .tp-progress-meta {color:color-mix(in srgb,currentColor 27%,#ed4652);opacity:1}
+.tp-progress.tp-unknown .tp-progress-fill {
+  width:100%!important;
+  background:repeating-linear-gradient(115deg,var(--tp-ink) 0 8px,transparent 8px 16px);
+  background-size:35.31px 100%;
+  animation:ti-progress-stripes 1.1s linear infinite;
+  opacity:.65;
+}
+@keyframes ti-progress-stripes {to {background-position:35.31px 0}}
+@media (prefers-reduced-motion:reduce) {.tp-progress .tp-progress-fill {animation:none!important;transition:none}}
